@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KeyVault · Local password manager</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></symbol>
+  </svg>
+  <header>
+    <div class="brand"><img src="/static/mark.svg" width="36" height="36" alt="">KeyVault</div>
+    <span class="local"><i></i>Local only</span>
+    <button id="signout" hidden><svg><use href="#lock"/></svg>Lock vault</button>
+  </header>
+  <main>
+    <section id="welcome">
+      <div class="art">
+        <img src="/static/engraving.svg" alt="">
+        <h1>Saved on<br>this computer</h1>
+        <p>Your logins stay in an encrypted file here. They won’t sync to your other devices.</p>
+      </div>
+      <form id="auth" autocomplete="off">
+        <h2 id="authTitle">Unlock vault</h2>
+        <p id="authHint">First time here? Create a vault below.</p>
+        <label for="name">Vault name</label>
+        <input id="name" autocorrect="off" required minlength="3" autocapitalize="none" spellcheck="false" placeholder="personal">
+        <label for="master">Master password</label>
+        <div class="secret">
+          <input type="password" id="master" spellcheck="false" autocorrect="off" autocapitalize="none" required autocomplete="off">
+          <button type="button" class="icon reveal" aria-label="Show password"><svg><use href="#eye"/></svg></button>
+        </div>
+        <div id="repeat" hidden>
+          <label for="again">Confirm master password</label>
+          <input type="password" id="again" autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="off">
+        </div>
+        <p role="alert" id="authError"></p>
+        <button class="primary" id="submitAuth">Unlock vault</button>
+        <button type="button" id="switch" class="link">Create a new vault</button>
+      </form>
+    </section>
+    <section id="vault" hidden>
+      <div class="banner">
+        <div class="kicker" id="account"></div>
+        <h1>My vault</h1>
+        <button id="add"><svg><use href="#plus"/></svg>Add login</button>
+      </div>
+      <div class="tools">
+        <div class="find"><svg><use href="#search"/></svg><input type="search" spellcheck="false" autocorrect="off" id="query" aria-label="Search logins" placeholder="Search logins" autocomplete="off"></div>
+        <button id="generate"><svg><use href="#dice"/></svg>Generator</button>
+      </div>
+      <p role="alert" id="vaultError"></p>
+      <p role="status" id="warning"></p>
+      <button id="retry" hidden>Reload logins</button>
+      <div class="list">
+        <div class="listHead kicker"><span id="count"></span><span class="desktop">Username</span><span>Actions</span></div>
+        <div id="rows"></div>
+      </div>
+      <p class="foot"><svg><use href="#lock"/></svg>This tab locks on refresh or after 10 minutes without a server request.</p>
+    </section>
+  </main>
+  <template id="row">
+    <div class="row">
+      <button class="open"><span class="avatar" aria-hidden="true"></span><strong></strong><span class="user"></span></button>
+      <button class="icon copy"><svg><use href="#copy"/></svg></button>
+      <button class="icon edit"><svg><use href="#arrow"/></svg></button>
+    </div>
+  </template>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <form id="editForm" autocomplete="off">
+      <div class="heading"><h2 id="editTitle">Add login</h2><button type="button" aria-label="Close" class="icon dismiss"><svg><use href="#close"/></svg></button></div>
+      <label for="service">Service</label>
+      <input id="service" spellcheck="false" autocorrect="off" required placeholder="e.g. GitHub" autofocus>
+      <label for="username">Username or email</label>
+      <input id="username" autocorrect="off" autocapitalize="none" spellcheck="false">
+      <div class="heading"><label for="password">Password</label><button type="button" class="link" id="suggest"><svg><use href="#dice"/></svg>Generate</button></div>
+      <div class="secret">
+        <input id="password" autocapitalize="none" autocorrect="off" type="password" required spellcheck="false" autocomplete="off">
+        <button type="button" class="icon reveal" aria-label="Show password"><svg><use href="#eye"/></svg></button>
+      </div>
+      <label for="notes">Notes</label>
+      <textarea id="notes" autocorrect="off" rows="3" spellcheck="false"></textarea>
+      <p class="expiry" role="status" hidden>Less than a minute left. Save your changes before the vault locks.</p>
+      <p role="alert" id="editError"></p>
+      <div class="actions"><button type="button" id="remove" class="danger">Delete</button><button class="primary" id="save">Save login</button></div>
+    </form>
+  </dialog>
+  <dialog id="generator" aria-labelledby="genTitle">
+    <div class="heading"><h2 id="genTitle">Make a password</h2><button class="icon dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <output id="result"></output>
+    <div class="heading"><label for="length">Length</label><b id="size">24</b></div>
+    <input type="range" min="12" max="64" value="24" id="length">
+    <label class="check"><input type="checkbox" id="symbols" checked> Include symbols</label>
+    <p role="alert" id="genError"></p>
+    <div class="actions"><button id="roll"><svg><use href="#dice"/></svg>Regenerate</button><button class="primary" id="use">Copy</button></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>Enable JavaScript to use this local vault.</noscript>
+</body>
+</html>
